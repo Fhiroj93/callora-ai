@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Field } from "@/components/dispatch/parts";
-import { CallDetail, COLUMNS, DailySummary, LogsTable } from "@/components/logs/parts";
+import { CallDetail, COLUMNS, DailySummary, LogsTable } from "@/components/call-logs/parts";
 import { fetchCallLogs } from "@/lib/calllogs.functions";
 import { buildQuery, CALL_STATUSES, emptyFilters, friendlyError, LOGS_URL, PAGE_SIZES, summaryRows, toCsv, toQueryString, validateFilters, type CallLog, type LogFilters } from "@/lib/calllogs";
 
