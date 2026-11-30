@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- OmniDimension calls go through the server function in src/lib/omnidim.functions.ts so OMNIDIM_API_KEY stays server-only; form-to-body logic lives in src/lib/dispatch.ts (tested).
