@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Activity, KeyRound, Loader2, Menu, PhoneOutgoing, Send, Settings, Sparkles, X } from "lucide-react";
+import { Activity, History, KeyRound, Loader2, Menu, PhoneOutgoing, Send, Settings, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -109,6 +109,7 @@ function Dashboard() {
         </div>
         <nav className="mt-8 space-y-1 text-sm">
           <a href="#dispatch" className="flex items-center gap-2 rounded-md bg-sidebar-accent px-3 py-2 text-sidebar-accent-foreground"><PhoneOutgoing className="size-4" />Dispatch call</a>
+          <Link to="/call-logs" className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-sidebar-accent"><History className="size-4" />Call logs</Link>
           <a href="#settings" onClick={() => setNavOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 hover:bg-sidebar-accent"><Settings className="size-4" />Settings</a>
         </nav>
       </aside>
