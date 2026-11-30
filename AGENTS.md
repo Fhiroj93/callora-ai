@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- OmniDimension calls go through server functions in src/lib/omnidim.functions.ts (dispatch) and src/lib/calllogs.functions.ts (logs) and src/lib/campaigns.functions.ts (bulk campaigns) and src/lib/voices.functions.ts (voice cloning) so OMNIDIM_API_KEY stays server-only; request-building logic lives in src/lib/dispatch.ts and src/lib/calllogs.ts and src/lib/campaigns.ts and src/lib/voices.ts (tested).
+- OmniDimension calls go through server functions in src/lib/omnidim.functions.ts (dispatch) and src/lib/calllogs.functions.ts (logs) and src/lib/campaigns.functions.ts (bulk campaigns) and src/lib/voices.functions.ts (voice cloning) and src/lib/agents.functions.ts (agent builder) so OMNIDIM_API_KEY stays server-only; request-building logic lives in src/lib/dispatch.ts and src/lib/calllogs.ts and src/lib/campaigns.ts and src/lib/voices.ts and src/lib/agents.ts (tested).
