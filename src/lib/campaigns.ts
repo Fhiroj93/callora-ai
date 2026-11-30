@@ -23,7 +23,7 @@ export type CampaignForm = {
 };
 
 export const emptyCampaign = (): CampaignForm => ({
-  name: "", phone_number_id: "", bot_id: "", concurrent_call_limit: "3", save_as_draft: false, is_dynamic: false,
+  name: "", phone_number_id: "", bot_id: "", concurrent_call_limit: "1", save_as_draft: false, is_dynamic: false,
   columns: ["phone_number", "customer_name"], contacts: [{ phone_number: "", customer_name: "" }],
   conditions: [], rotationOn: false, rotation: [], strategy: "fixed_count", calls_per_number: "50", health_threshold: "", fallback: "pause",
   is_scheduled: false, scheduled_datetime: "", timezone: "UTC",

@@ -4,7 +4,7 @@ import { buildCampaignBody, emptyCampaign, exampleCampaign, matches, parseContac
 describe("bulk campaigns", () => {
   it("builds the minimum body", () => {
     const f = { ...emptyCampaign(), name: "X", phone_number_id: "177", contacts: [{ phone_number: "+15551234567", customer_name: "John Doe" }] };
-    expect(buildCampaignBody(f)).toEqual({ name: "X", phone_number_id: "177", contact_list: [{ phone_number: "+15551234567", customer_name: "John Doe" }], concurrent_call_limit: 3 });
+    expect(buildCampaignBody(f)).toEqual({ name: "X", phone_number_id: "177", contact_list: [{ phone_number: "+15551234567", customer_name: "John Doe" }], concurrent_call_limit: 1 });
   });
   it("requires name and phone number id", () => {
     const e = validateCampaign(emptyCampaign());

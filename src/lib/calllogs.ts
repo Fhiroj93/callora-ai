@@ -71,6 +71,7 @@ export function friendlyError(status: number, body: unknown): string {
   if (status === 400) return `The request was rejected: ${msg || "check your filters"}${/day|range/i.test(msg) ? " — try a shorter date range." : ""}`;
   if (status === 401 || status === 403) return "Authentication failed — the OmniDimension API key is invalid or lacks access.";
   if (status === 429) return "Too many requests — please wait a moment and retry.";
+  if (status >= 200 && status < 300) return msg || "OmniDimension reported an error.";
   if (status === 0) return msg || "Could not reach OmniDimension.";
   return `OmniDimension returned an error (HTTP ${status})${msg ? `: ${msg}` : ""}.`;
 }
