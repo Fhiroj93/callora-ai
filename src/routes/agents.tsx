@@ -19,10 +19,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/agents")({
   head: () => ({
     meta: [
-      { title: "Create AI Agent — OmniDimension Console" },
-      { name: "description", content: "Build OmniDimension voice agents step by step: prompt, voice, model, transcriber, transfers and post-call actions." },
-      { property: "og:title", content: "Create AI Agent — OmniDimension Console" },
-      { property: "og:description", content: "Step-by-step OmniDimension voice agent builder." },
+      { title: "Create AI Agent — Callora" },
+      { name: "description", content: "Build voice agents step by step: prompt, voice, model, transcriber, transfers and post-call actions." },
+      { property: "og:title", content: "Create AI Agent — Callora" },
+      { property: "og:description", content: "Step-by-step voice agent builder." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -166,7 +166,7 @@ function AgentsPage() {
           </Card>}
 
           {step === 4 && <>
-            <Card title="Languages" desc="Display names exactly as in the OmniDimension language picker, e.g. English, Hindi." error={err("languages")}>
+            <Card title="Languages" desc="Display names exactly as in the language picker, e.g. English, Hindi." error={err("languages")}>
               <TagInput value={f.languages} onChange={(v) => set("languages", v)} parse={(s) => s.split(/[|,]/).map((x) => x.trim()).filter(Boolean)} />
               <div className="flex flex-wrap gap-1">{KNOWN_LANGUAGES.filter((l) => !f.languages.includes(l)).slice(0, 14).map((l) =>
                 <button key={l} type="button" className="rounded-full border px-2 py-0.5 text-xs hover:bg-accent" onClick={() => set("languages", [...f.languages, l])}>+ {l}</button>)}</div>
@@ -214,7 +214,7 @@ function AgentsPage() {
             </Card>
             <Card title="Initial ringing sound"><Toggle label="Play ringing before the agent answers" checked={f.ringing} onChange={(v) => set("ringing", v)} /></Card>
             <Card title="Voicemail (outbound)" on={f.vmOn} onToggle={(v) => set("vmOn", v)} error={err("vm")}
-              desc={<span className="flex items-start gap-1"><Info className="mt-0.5 size-3.5 shrink-0" />Voicemail detection must be enabled for your organization (by OmniDimension support) before this setting can be used.</span>}>
+              desc={<span className="flex items-start gap-1"><Info className="mt-0.5 size-3.5 shrink-0" />Voicemail detection must be enabled for your organization (by support) before this setting can be used.</span>}>
               <Field label="Voicemail message" htmlFor="vm"><Textarea id="vm" rows={2} value={f.vm_message} onChange={(e) => set("vm_message", e.target.value)} placeholder="Please call us back when you have a moment." /></Field>
             </Card>
           </>}
@@ -250,8 +250,7 @@ function AgentsPage() {
         </div>
 
         <div className="space-y-4 xl:sticky xl:top-20 xl:self-start">
-          <JsonPanel title="Request JSON" value={body} subtitle={<span><b className="text-primary">POST</b> {AGENT_CREATE_URL}</span>} />
-          {result && <JsonPanel title="Response JSON" value={result.body} defaultOpen={false} />}
+          
         </div>
       </div>
     </div>

@@ -17,10 +17,10 @@ import { friendlyError } from "@/lib/calllogs";
 export const Route = createFileRoute("/campaigns")({
   head: () => ({
     meta: [
-      { title: "Bulk Call Campaigns — OmniDimension Console" },
-      { name: "description", content: "Create OmniDimension bulk call campaigns with contacts, filters, number rotation, scheduling and retries." },
-      { property: "og:title", content: "Bulk Call Campaigns — OmniDimension Console" },
-      { property: "og:description", content: "Build and launch OmniDimension bulk call campaigns." },
+      { title: "Bulk Call Campaigns — Callora" },
+      { name: "description", content: "Create bulk call campaigns with contacts, filters, number rotation, scheduling and retries." },
+      { property: "og:title", content: "Bulk Call Campaigns — Callora" },
+      { property: "og:description", content: "Build and launch bulk call campaigns." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -195,7 +195,6 @@ function CampaignsPage() {
         </form>
 
         <div className="space-y-6 xl:sticky xl:top-20 xl:self-start">
-          <JsonPanel title="Request JSON" value={body} subtitle={<span><b className="text-primary">POST</b> {BULK_CREATE_URL}</span>} />
           {res && (
             <section className="rounded-lg border bg-card p-4 text-sm">
               <h2 className="font-semibold">Result</h2>
@@ -222,7 +221,7 @@ function CampaignsPage() {
               )}
             </section>
           )}
-          {res && <JsonPanel title="Response JSON" value={res.body} defaultOpen={false} />}
+          
         </div>
       </main>
 
@@ -230,9 +229,9 @@ function CampaignsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Start this campaign?</AlertDialogTitle>
-            <AlertDialogDescription>Starting begins dialing your contacts. The start, add-contacts and calling-hours endpoints for drafts weren't in the provided API docs, so this console can't start the draft yet — start it from your OmniDimension dashboard, or share those endpoint docs to wire this button up.</AlertDialogDescription>
+            <AlertDialogDescription>Starting begins dialing your contacts. The start, add-contacts and calling-hours endpoints for drafts weren't in the provided API docs, so this console can't start the draft yet — start it from your voice provider dashboard, or share those endpoint docs to wire this button up.</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Close</AlertDialogCancel><AlertDialogAction asChild><a href="https://omnidim.io" target="_blank" rel="noreferrer">Open OmniDimension</a></AlertDialogAction></AlertDialogFooter>
+          <AlertDialogFooter><AlertDialogCancel>Close</AlertDialogCancel><AlertDialogAction asChild><a href="https://omnidim.io" target="_blank" rel="noreferrer">Open provider dashboard</a></AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>

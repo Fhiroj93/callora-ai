@@ -83,11 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "OmniDimension Dispatch Console" },
-      { name: "description", content: "Dispatch OmniDimension voice agent calls." },
+      { title: "Callora — Voice AI Console" },
+      { name: "description", content: "Callora: run AI voice calls, campaigns, agents and analytics in one place." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "OmniDimension Dispatch Console" },
-      { property: "og:description", content: "Dispatch OmniDimension voice agent calls." },
+      { property: "og:title", content: "Callora — Voice AI Console" },
+      { property: "og:description", content: "Callora: run AI voice calls, campaigns, agents and analytics in one place." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -110,11 +110,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body><script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem(\"theme\");if(t===\"dark\"||(!t&&matchMedia(\"(prefers-color-scheme: dark)\").matches))document.documentElement.classList.add(\"dark\")}catch(e){}" }} />
         {children}
         <Scripts />
       </body>

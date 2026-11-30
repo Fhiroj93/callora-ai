@@ -15,10 +15,10 @@ import { ChipToggle, CopyButton, Field, JsonPanel, PairEditor, TagInput } from "
 export const Route = createFileRoute("/dispatch")({
   head: () => ({
     meta: [
-      { title: "Dispatch Call — OmniDimension Console" },
-      { name: "description", content: "Queue outbound OmniDimension voice agent calls with context, languages and post-call actions." },
-      { property: "og:title", content: "Dispatch Call — OmniDimension Console" },
-      { property: "og:description", content: "Queue outbound OmniDimension voice agent calls securely." },
+      { title: "Dispatch Call — Callora" },
+      { name: "description", content: "Queue outbound voice agent calls with context, languages and post-call actions." },
+      { property: "og:title", content: "Dispatch Call — Callora" },
+      { property: "og:description", content: "Queue outbound voice agent calls securely." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -158,17 +158,14 @@ function Dashboard() {
           </form>
 
           <div className="space-y-6 xl:sticky xl:top-20 xl:self-start">
-            <JsonPanel title="Request JSON" value={body}
-              subtitle={<span className="flex items-center justify-between gap-2"><span><b className="text-primary">POST</b> {DISPATCH_URL}</span><CopyButton text={DISPATCH_URL} label="URL" /></span>} />
 
             <section className="rounded-lg border bg-card p-4">
-              <h2 className="font-semibold">Response</h2>
+              <h2 className="font-semibold">Call status</h2>
               {!result ? <p className="mt-2 text-sm text-muted-foreground">No call dispatched yet.</p> : (
                 <div className="mt-3 space-y-3 text-sm">
                   <div className="flex flex-wrap gap-2">
                     <Badge className={result.ok ? "bg-success text-primary-foreground" : "bg-destructive text-destructive-foreground"}>{result.ok ? "success" : "error"}</Badge>
-                    <Badge variant="outline">HTTP {result.httpStatus || "—"}</Badge>
-                  </div>
+                                      </div>
                   {String(rb["status"] ?? "") === "dispatched" && <p className="rounded-md bg-accent p-2 text-accent-foreground">“dispatched” means the call has been queued for the dialer.</p>}
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-xs">
                     {["success", "status", "requestId", "custom_variables_count"].map((k) => (
@@ -192,15 +189,6 @@ function Dashboard() {
                   </div>
                 </div>
               )}
-            </section>
-            {result && <JsonPanel title="Response JSON" value={result.body} />}
-
-            <section id="settings" className="rounded-lg border bg-card p-4">
-              <h2 className="flex items-center gap-2 font-semibold"><KeyRound className="size-4" />Settings</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                The OmniDimension key is stored as the server secret <code className="font-mono">OMNIDIM_API_KEY</code> and never sent to the browser. Status: <b>{configured ? "configured" : "not configured"}</b>. To change it, ask in chat to update the secret.
-              </p>
-              <Input type="password" value="••••••••••••" disabled className="mt-3 font-mono" aria-label="API key (hidden)" />
             </section>
           </div>
         </main>

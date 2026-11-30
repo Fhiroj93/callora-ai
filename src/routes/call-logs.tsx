@@ -14,10 +14,10 @@ import { buildQuery, CALL_STATUSES, emptyFilters, friendlyError, LOGS_URL, PAGE_
 export const Route = createFileRoute("/call-logs")({
   head: () => ({
     meta: [
-      { title: "Call Logs — OmniDimension Console" },
-      { name: "description", content: "Browse, filter and export OmniDimension call logs, transcripts, recordings and daily summaries." },
-      { property: "og:title", content: "Call Logs — OmniDimension Console" },
-      { property: "og:description", content: "Filter OmniDimension call logs and view daily call summaries." },
+      { title: "Call Logs — Callora" },
+      { name: "description", content: "Browse, filter and export call logs, transcripts, recordings and daily summaries." },
+      { property: "og:title", content: "Call Logs — Callora" },
+      { property: "og:description", content: "Filter call logs and view daily call summaries." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

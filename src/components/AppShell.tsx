@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
-import { Activity, AudioLines, Bot, History, LayoutDashboard, Megaphone, Menu, PhoneOutgoing, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Activity, AudioLines, Bot, History, LayoutDashboard, Megaphone, Menu, Moon, PhoneOutgoing, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const NAV = [
@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between px-2">
           <div className="flex items-center gap-2 text-lg font-semibold text-sidebar-accent-foreground">
             <span className="grid size-8 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"><Activity className="size-4" /></span>
-            OmniDimension
+            Callora
           </div>
           <button className="lg:hidden" aria-label="Close menu" onClick={() => setOpen(false)}><X className="size-5" /></button>
         </div>
@@ -34,7 +34,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-lg border border-sidebar-border p-3 text-xs text-sidebar-foreground/70">Voice AI console · all requests use your secured server key.</div>
+        <div className="mt-auto space-y-3">
+          <ThemeToggle />
+          <div className="rounded-lg border border-sidebar-border p-3 text-xs text-sidebar-foreground/70">Callora · Voice AI workspace</div>
+        </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-foreground/40 lg:hidden" onClick={() => setOpen(false)} />}
       <div className="min-w-0 flex-1">
@@ -42,5 +45,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </div>
     </div>
+  );
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => { const d = localStorage.getItem("theme") === "dark" || (!localStorage.getItem("theme") && matchMedia("(prefers-color-scheme: dark)").matches); setDark(d); document.documentElement.classList.toggle("dark", d); }, []);
+  const flip = () => { const d = !dark; setDark(d); localStorage.setItem("theme", d ? "dark" : "light"); document.documentElement.classList.toggle("dark", d); };
+  return (
+    <button onClick={flip} aria-label="Toggle theme" className="flex w-full items-center gap-3 rounded-md border border-sidebar-border px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent">
+      {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}{dark ? "Light mode" : "Dark mode"}
+    </button>
   );
 }

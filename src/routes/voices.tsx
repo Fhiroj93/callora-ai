@@ -18,10 +18,10 @@ import { buildCloneBody, emptyClone, isBase64, isFinal, show, validateClone, voi
 export const Route = createFileRoute("/voices")({
   head: () => ({
     meta: [
-      { title: "Voice Cloning — OmniDimension Console" },
-      { name: "description", content: "Clone voices from audio samples and manage cloned voices for OmniDimension agents." },
-      { property: "og:title", content: "Voice Cloning — OmniDimension Console" },
-      { property: "og:description", content: "Create and manage cloned voices for OmniDimension agents." },
+      { title: "Voice Cloning — Callora" },
+      { name: "description", content: "Clone voices from audio samples and manage cloned voices for agents." },
+      { property: "og:title", content: "Voice Cloning — Callora" },
+      { property: "og:description", content: "Create and manage cloned voices for agents." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -55,7 +55,7 @@ function VoicesPage() {
   const loadList = useCallback(async () => {
     setListErr("");
     const r = await fns.list().catch(() => null);
-    if (!r) { setListErr("Could not reach OmniDimension."); setVoices([]); return; }
+    if (!r) { setListErr("Could not reach the voice service."); setVoices([]); return; }
     const body = JSON.parse(r.body) as unknown;
     if (!r.ok) { setListErr(voiceError(r.httpStatus, body)); setVoices([]); return; }
     setVoices(voiceList(body));

@@ -10,10 +10,10 @@ import { NAV } from "@/components/AppShell";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Overview — OmniDimension Console" },
+      { title: "Overview — Callora" },
       { name: "description", content: "Analytics and quick access to calls, campaigns, agents and voices." },
-      { property: "og:title", content: "Overview — OmniDimension Console" },
-      { property: "og:description", content: "Voice AI analytics dashboard for your OmniDimension account." },
+      { property: "og:title", content: "Overview — Callora" },
+      { property: "og:description", content: "Voice AI analytics dashboard for your account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
