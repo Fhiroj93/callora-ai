@@ -14,7 +14,9 @@ export const fetchCallLogs = createServerFn({ method: "POST" })
       const text = await res.text();
       let body = text;
       try { JSON.parse(text); } catch { body = JSON.stringify({ raw: text.slice(0, 4000) }); }
-      return { ok: res.ok, httpStatus: res.status, body };
+      let apiError = false;
+      try { const j = JSON.parse(body) as Record<string, unknown>; apiError = String(j["status"] ?? "").toLowerCase() === "error" || j["success"] === false; } catch { /* not JSON */ }
+      return { ok: res.ok && !apiError, httpStatus: res.status, body };
     } catch (e) {
       console.error("OmniDimension logs failed", e instanceof Error ? e.message : e);
       return { ok: false, httpStatus: 0, body: JSON.stringify({ error: "Could not reach OmniDimension." }) };
