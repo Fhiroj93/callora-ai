@@ -20,8 +20,8 @@ export function ContactsEditor({ columns, contacts, conditions, onChange }: {
     if (c && !columns.includes(c)) onChange([...columns, c], contacts.map((r) => ({ ...r, [c]: "" })));
     setNewCol("");
   };
-  const doImport = () => {
-    const r = parseContacts(paste);
+  const doImport = (text = paste) => {
+    const r = parseContacts(text.replace(/^\uFEFF/, ""));
     if (r.error) { setPasteErr(r.error); return; }
     const cols = [...columns, ...r.columns.filter((c) => !columns.includes(c))];
     const existing = contacts.filter((c) => Object.values(c).some((v) => v.trim()));
@@ -78,11 +78,18 @@ export function ContactsEditor({ columns, contacts, conditions, onChange }: {
       </div>
       <details className="rounded-md border p-3">
         <summary className="cursor-pointer text-sm font-medium">Paste / import many contacts</summary>
-        <p className="mt-2 text-xs text-muted-foreground">Paste CSV or tab-separated rows (from a spreadsheet). The first line must be a header that includes <code>phone_number</code>.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Upload a CSV file or paste CSV / tab-separated rows (from a spreadsheet). The first line must be a header that includes <code>phone_number</code>.</p>
         <Textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={5} className="mt-2 font-mono text-xs" aria-label="Pasted contacts"
           placeholder={"phone_number,customer_name,plan\n+15551234567,John Doe,pro"} />
         {pasteErr && <p className="mt-1 text-xs text-destructive">{pasteErr}</p>}
-        <Button type="button" size="sm" variant="secondary" className="mt-2 gap-1" onClick={doImport}><Upload className="size-3.5" />Import</Button>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button type="button" size="sm" variant="secondary" className="gap-1" onClick={() => doImport()}><Upload className="size-3.5" />Import pasted</Button>
+          <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent">
+            <Upload className="size-3.5" />Upload CSV file
+            <input type="file" accept=".csv,.tsv,.txt,text/csv" className="sr-only"
+              onChange={async (e) => { const file = e.target.files?.[0]; if (file) doImport(await file.text()); e.target.value = ""; }} />
+          </label>
+        </div>
       </details>
     </div>
   );
