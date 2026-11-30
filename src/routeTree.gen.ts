@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as CallLogsRouteImport } from './routes/call-logs'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as DispatchRouteImport } from './routes/dispatch'
 import { Route as VoicesRouteImport } from './routes/voices'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const CampaignsRoute = CampaignsRouteImport.update({
   path: '/campaigns',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispatchRoute = DispatchRouteImport.update({
+  id: '/dispatch',
+  path: '/dispatch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VoicesRoute = VoicesRouteImport.update({
   id: '/voices',
   path: '/voices',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AgentsRoute
   '/call-logs': typeof CallLogsRoute
   '/campaigns': typeof CampaignsRoute
+  '/dispatch': typeof DispatchRoute
   '/voices': typeof VoicesRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/agents': typeof AgentsRoute
   '/call-logs': typeof CallLogsRoute
   '/campaigns': typeof CampaignsRoute
+  '/dispatch': typeof DispatchRoute
   '/voices': typeof VoicesRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,23 @@ export interface FileRoutesById {
   '/agents': typeof AgentsRoute
   '/call-logs': typeof CallLogsRoute
   '/campaigns': typeof CampaignsRoute
+  '/dispatch': typeof DispatchRoute
   '/voices': typeof VoicesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/agents' | '/call-logs' | '/campaigns' | '/voices'
+  fullPaths:
+    '/' | '/agents' | '/call-logs' | '/campaigns' | '/dispatch' | '/voices'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agents' | '/call-logs' | '/campaigns' | '/voices'
-  id: '__root__' | '/' | '/agents' | '/call-logs' | '/campaigns' | '/voices'
+  to: '/' | '/agents' | '/call-logs' | '/campaigns' | '/dispatch' | '/voices'
+  id:
+    | '__root__'
+    | '/'
+    | '/agents'
+    | '/call-logs'
+    | '/campaigns'
+    | '/dispatch'
+    | '/voices'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +93,7 @@ export interface RootRouteChildren {
   AgentsRoute: typeof AgentsRoute
   CallLogsRoute: typeof CallLogsRoute
   CampaignsRoute: typeof CampaignsRoute
+  DispatchRoute: typeof DispatchRoute
   VoicesRoute: typeof VoicesRoute
 }
 
@@ -109,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampaignsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispatch': {
+      id: '/dispatch'
+      path: '/dispatch'
+      fullPath: '/dispatch'
+      preLoaderRoute: typeof DispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/voices': {
       id: '/voices'
       path: '/voices'
@@ -124,6 +149,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgentsRoute: AgentsRoute,
   CallLogsRoute: CallLogsRoute,
   CampaignsRoute: CampaignsRoute,
+  DispatchRoute: DispatchRoute,
   VoicesRoute: VoicesRoute,
 }
 export const routeTree = rootRouteImport

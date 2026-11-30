@@ -88,10 +88,8 @@ function CampaignsPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur sm:px-6">
-        <Link to="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />Dispatch</Link>
         <h1 className="text-lg font-semibold">Bulk call campaigns</h1>
         <div className="ml-auto flex gap-2">
-          <Link to="/call-logs" className="hidden text-sm text-muted-foreground hover:text-foreground sm:block">Call logs</Link>
           <Button variant="outline" size="sm" className="gap-1" onClick={() => { setF(exampleCampaign()); setErrors({}); }}><Sparkles className="size-3.5" />Example data</Button>
         </div>
       </header>

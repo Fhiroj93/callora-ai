@@ -80,7 +80,6 @@ function CallLogsPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background/90 px-4 py-3 backdrop-blur sm:px-6">
-        <Link to="/" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />Dispatch</Link>
         <h1 className="text-lg font-semibold">Call logs</h1>
       </header>
       <main className="space-y-6 p-4 sm:p-6">
