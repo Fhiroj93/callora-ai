@@ -25,3 +25,15 @@ export const createAgent = createServerFn({ method: "POST" })
       return { ok: false, httpStatus: 0, body: JSON.stringify({ error: "Could not reach OmniDimension. You can retry with the same idempotency key." }) };
     }
   });
+
+/** Providers available to the organization (LLM, STT, TTS). */
+export const listProviders = createServerFn({ method: "POST" }).handler(async () => {
+  const key = process.env["OMNIDIM_API_KEY"];
+  if (!key) return { ok: false, llms: "{}", stt: "{}", tts: "{}" };
+  const get = async (p: string) => {
+    try { const r = await fetch(`https://omnidim.io/api/v1/providers/${p}`, { headers: { Authorization: `Bearer ${key}` } }); return r.ok ? await r.text() : "{}"; }
+    catch { return "{}"; }
+  };
+  const [llms, stt, tts] = await Promise.all([get("llms"), get("stt"), get("tts")]);
+  return { ok: true, llms, stt, tts };
+});

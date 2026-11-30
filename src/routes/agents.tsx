@@ -9,11 +9,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Field, JsonPanel, PairEditor, TagInput } from "@/components/dispatch/parts";
 import { Card, ReorderList, Toggle } from "@/components/agents/parts";
-import { createAgent } from "@/lib/agents.functions";
+import { createAgent, listProviders } from "@/lib/agents.functions";
 import { listVoices } from "@/lib/voices.functions";
 import { voiceList, type Voice } from "@/lib/voices";
 import { friendlyError } from "@/lib/calllogs";
-import { AGENT_CREATE_URL, BG_TRACKS, buildAgentBody, emptyAgent, exampleAgent, KNOWN_LANGUAGES, POST_ACTION_LABEL, POST_ACTIONS, validateAgent, type AgentForm, type Section, type Transfer } from "@/lib/agents";
+import { AGENT_CREATE_URL, BG_TRACKS, buildAgentBody, providerNames, warningField, WEB_PROVIDERS, type CreateResult, type Providers, emptyAgent, exampleAgent, KNOWN_LANGUAGES, POST_ACTION_LABEL, POST_ACTIONS, validateAgent, type AgentForm, type Section, type Transfer } from "@/lib/agents";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/agents")({
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/agents")({
 
 const sel = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 const STEPS = ["Basics", "Prompt", "Voice & model", "Speech-to-text", "Languages & search", "Call flow", "Post-call", "Audio & voicemail", "Review"] as const;
-const STEP_KEYS: string[][] = [["name", "timezone", "user_id"], ["sections", "vars"], ["voice", "model", "temperature"], ["stt"], ["languages", "web"], ["transfers", "end"], POST_ACTIONS.map((k) => `post_${k}`), ["bg", "vm"], []];
+const STEP_KEYS: string[][] = [["name", "timezone", "user_id", "call_type"], ["sections", "vars"], ["voice", "model", "temperature"], ["stt"], ["languages", "web"], ["transfers", "end"], POST_ACTIONS.map((k) => `post_${k}`), ["bg", "vm"], []];
 
 function AgentsPage() {
   const [f, setF] = useState<AgentForm>(emptyAgent);
@@ -43,11 +43,14 @@ function AgentsPage() {
   const [cloned, setCloned] = useState<Voice[]>([]);
   const send = useServerFn(createAgent);
   const getVoices = useServerFn(listVoices);
+  const getProviders = useServerFn(listProviders);
+  const [prov, setProv] = useState<Providers | null>(null);
+  useEffect(() => { getProviders().then((r) => r.ok && setProv({ llm: providerNames(JSON.parse(r.llms), "llms"), stt: providerNames(JSON.parse(r.stt), "stt"), tts: providerNames(JSON.parse(r.tts), "tts") })).catch(() => {}); }, [getProviders]);
   useEffect(() => { getVoices().then((r) => r.ok && setCloned(voiceList(JSON.parse(r.body)).filter((v) => v.status === "ready"))).catch(() => {}); }, [getVoices]);
 
   const set = <K extends keyof AgentForm>(k: K, v: AgentForm[K]) => setF((x) => ({ ...x, [k]: v }));
   const setStt = (p: Partial<AgentForm["stt"]>) => setF((x) => ({ ...x, stt: { ...x.stt, ...p } }));
-  const errors = validateAgent(f);
+  const errors = validateAgent(f, prov ?? undefined);
   const err = (k: string) => (touched ? errors[k] : undefined);
   const body = useMemo(() => buildAgentBody(f), [f]);
   const stepHasErr = (i: number) => touched && STEP_KEYS[i]!.some((k) => errors[k]);
@@ -56,19 +59,22 @@ function AgentsPage() {
     setTouched(true);
     if (Object.keys(errors).length) { const i = STEP_KEYS.findIndex((ks) => ks.some((k) => errors[k])); if (i >= 0) setStep(i); toast.error("Please fix the highlighted fields."); return; }
     setLoading(true);
+    // New attempt = new key; a retry after a failure/timeout keeps the same key so no duplicate agent is created.
     const idem = f.idempotencyKey.trim() || crypto.randomUUID();
-    if (!f.idempotencyKey.trim()) set("idempotencyKey", idem);
+    set("idempotencyKey", idem);
     try {
       const r = await send({ data: { body: body as { name: string; context_breakdown: Section[] }, idempotencyKey: idem } });
       const parsed = JSON.parse(r.body) as unknown;
       setResult({ ok: r.ok, httpStatus: r.httpStatus, body: parsed });
-      if (r.ok) toast.success("Agent created."); else toast.error(friendlyError(r.httpStatus, parsed));
+      if (r.ok) { toast.success("Agent created."); set("idempotencyKey", ""); }
+      else if (r.httpStatus === 409) { toast.error("This idempotency key was used with a different request — generate a new key."); set("idempotencyKey", ""); }
+      else toast.error(friendlyError(r.httpStatus, parsed));
     } catch { setResult({ ok: false, httpStatus: 0, body: { error: "Request failed — retry uses the same idempotency key." } }); }
     finally { setLoading(false); }
   }
 
-  const rb = (result?.body ?? {}) as Record<string, unknown>;
-  const agentId = rb["id"] ?? rb["agent_id"] ?? (rb["data"] as Record<string, unknown> | undefined)?.["id"];
+  const rb = (result?.body ?? {}) as CreateResult;
+  const errText = (b: CreateResult, status: number) => status === 409 ? (b.error_description ?? "This idempotency key was already used with a different request. Use a new key.") : (b.error_description ?? friendlyError(status, b));
 
   return (
     <div className="min-h-screen bg-background">
@@ -98,7 +104,7 @@ function AgentsPage() {
               <Toggle label="Allow interruptions" checked={f.allow_interruptions} onChange={(v) => set("allow_interruptions", v)} />
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Call type" htmlFor="ct"><select id="ct" className={sel} value={f.call_type} onChange={(e) => set("call_type", e.target.value)}><option>Incoming</option><option>Outgoing</option></select></Field>
+              <Field label="Call type" htmlFor="ct" error={err("call_type")}><select id="ct" className={sel} value={f.call_type} onChange={(e) => set("call_type", e.target.value)}><option>Incoming</option><option>Outgoing</option></select></Field>
               <Field label="Timezone" htmlFor="tz" error={err("timezone")}><Input id="tz" value={f.timezone} onChange={(e) => set("timezone", e.target.value)} placeholder="Asia/Kolkata" /></Field>
               <Field label="Reseller user_id" htmlFor="uid" error={err("user_id")}><Input id="uid" inputMode="numeric" value={f.user_id} onChange={(e) => set("user_id", e.target.value)} /></Field>
             </div>
@@ -122,14 +128,14 @@ function AgentsPage() {
               {cloned.length > 0 && <Field label="Use a cloned voice" htmlFor="cv"><select id="cv" className={sel} value="" onChange={(e) => { const v = cloned.find((c) => String(c.provider_voice_id ?? c.voice_id ?? c.id) === e.target.value); if (v) setF((x) => ({ ...x, voice_provider: "cartesia", voice_id: e.target.value })); }}>
                 <option value="">Pick from your cloned voices…</option>{cloned.map((c, i) => <option key={i} value={String(c.provider_voice_id ?? c.voice_id ?? c.id)}>{c.name} ({c.language})</option>)}</select></Field>}
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Provider *" htmlFor="vp"><Input id="vp" value={f.voice_provider} onChange={(e) => set("voice_provider", e.target.value)} placeholder="cartesia" /></Field>
+                <Field label="Provider *" htmlFor="vp"><select id="vp" className={sel} value={f.voice_provider} onChange={(e) => set("voice_provider", e.target.value)}><option value="">{prov ? "Choose…" : "Loading…"}</option>{(prov?.tts ?? []).map((p) => <option key={p}>{p}</option>)}</select></Field>
                 <Field label="Voice ID *" htmlFor="vid"><Input id="vid" value={f.voice_id} onChange={(e) => set("voice_id", e.target.value)} className="font-mono text-xs" /></Field>
-                <Field label="Speed" htmlFor="vs"><Input id="vs" inputMode="decimal" value={f.voice_speed} onChange={(e) => set("voice_speed", e.target.value)} placeholder="1.0" /></Field>
+                <Field label="Speech speed (0.5–2)" htmlFor="vs"><Input id="vs" inputMode="decimal" value={f.voice_speed} onChange={(e) => set("voice_speed", e.target.value)} placeholder="1.0" /></Field>
               </div>
             </Card>
-            <Card title="Language model" desc="Off = organization default model. Enter a model available to your organization." on={f.modelOn} onToggle={(v) => set("modelOn", v)} error={err("model")}>
+            <Card title="Language model" desc="Off = organization default model. Only models your organization can use are listed." on={f.modelOn} onToggle={(v) => set("modelOn", v)} error={err("model")}>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Model name" htmlFor="mn"><Input id="mn" value={f.model} onChange={(e) => set("model", e.target.value)} /></Field>
+                <Field label="Model" htmlFor="mn"><select id="mn" className={sel} value={f.model} onChange={(e) => set("model", e.target.value)}><option value="">{prov ? "Choose…" : "Loading…"}</option>{(prov?.llm ?? []).map((p) => <option key={p}>{p}</option>)}</select></Field>
                 <Field label={`Temperature: ${f.temperature}`} htmlFor="temp" error={err("temperature")}><input id="temp" type="range" min={0} max={1} step={0.1} value={f.temperature} onChange={(e) => set("temperature", e.target.value)} className="w-full accent-primary" /></Field>
               </div>
             </Card>
@@ -137,9 +143,9 @@ function AgentsPage() {
 
           {step === 3 && <Card title="Speech-to-text" desc="Off = organization default transcriber." on={f.sttOn} onToggle={(v) => set("sttOn", v)} error={err("stt")}>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Provider *" htmlFor="sp"><Input id="sp" value={f.stt.provider} onChange={(e) => setStt({ provider: e.target.value })} /></Field>
-              <Field label="Model" htmlFor="sm"><Input id="sm" value={f.stt.model} onChange={(e) => setStt({ model: e.target.value })} /></Field>
-              <Field label="Language" htmlFor="sl"><Input id="sl" value={f.stt.language} onChange={(e) => setStt({ language: e.target.value })} /></Field>
+              <Field label="Provider *" htmlFor="sp"><select id="sp" className={sel} value={f.stt.provider} onChange={(e) => setStt({ provider: e.target.value })}><option value="">{prov ? "Choose…" : "Loading…"}</option>{(prov?.stt ?? []).map((p) => <option key={p}>{p}</option>)}</select></Field>
+              <Field label="Model" htmlFor="sm" hint="The provider list doesn't include model choices — leave empty for the provider default."><Input id="sm" value={f.stt.model} onChange={(e) => setStt({ model: e.target.value })} /></Field>
+              <Field label="Language" htmlFor="sl" hint="Not listed by the API — leave empty for the default."><Input id="sl" value={f.stt.language} onChange={(e) => setStt({ language: e.target.value })} /></Field>
               <Field label="Silence timeout (ms)" htmlFor="st"><Input id="st" inputMode="numeric" value={f.stt.silence_timeout_ms} onChange={(e) => setStt({ silence_timeout_ms: e.target.value })} /></Field>
               <Field label="Interruption min words" htmlFor="imw"><Input id="imw" inputMode="numeric" value={f.stt.interruption_min_words} onChange={(e) => setStt({ interruption_min_words: e.target.value })} /></Field>
               <Field label="Max call duration (s)" htmlFor="mcd"><Input id="mcd" inputMode="numeric" value={f.stt.max_call_duration} onChange={(e) => setStt({ max_call_duration: e.target.value })} /></Field>
@@ -167,15 +173,19 @@ function AgentsPage() {
                 <button key={l} type="button" className="rounded-full border px-2 py-0.5 text-xs hover:bg-accent" onClick={() => set("languages", [...f.languages, l])}>+ {l}</button>)}</div>
             </Card>
             <Card title="Web search" on={f.webOn} onToggle={(v) => set("webOn", v)} error={err("web")}>
-              <Field label="Provider" htmlFor="wp"><Input id="wp" value={f.web_provider} onChange={(e) => set("web_provider", e.target.value)} /></Field>
+              <Field label="Provider" htmlFor="wp"><select id="wp" className={sel} value={f.web_provider} onChange={(e) => set("web_provider", e.target.value)}><option value="">Choose…</option>{WEB_PROVIDERS.map((p) => <option key={p}>{p}</option>)}</select></Field>
             </Card>
           </>}
 
           {step === 5 && <>
             <Card title="Call transfer" desc="The first matching condition wins — reorder to set priority." on={f.transferOn} onToggle={(v) => set("transferOn", v)} error={err("transfers")}>
-              <ReorderList<Transfer> items={f.transfers} onChange={(v) => set("transfers", v)} addLabel="Add transfer option" blank={() => ({ numbers: "", condition: "", message: "" })}
+              <ReorderList<Transfer> items={f.transfers} onChange={(v) => set("transfers", v)} addLabel="Add transfer option" blank={() => ({ number: "", type: "static", backup_numbers: "", condition: "", message: "" })}
                 render={(t, up) => <div className="grid gap-2">
-                  <Input aria-label="Transfer numbers" value={t.numbers} onChange={(e) => up({ numbers: e.target.value })} placeholder="+15551234567, +15557654321" className="font-mono text-xs" />
+                  <div className="grid grid-cols-[1fr_8rem] gap-2">
+                    <Input aria-label="Transfer number" value={t.number} onChange={(e) => up({ number: e.target.value })} placeholder="+15551234567" className="font-mono text-xs" />
+                    <select aria-label="Number type" className={sel} value={t.type} onChange={(e) => up({ type: e.target.value })}><option>static</option><option>dynamic</option></select>
+                  </div>
+                  <Input aria-label="Backup numbers" value={t.backup_numbers} onChange={(e) => up({ backup_numbers: e.target.value })} placeholder="Backup numbers (optional, comma-separated)" className="font-mono text-xs" />
                   <Input aria-label="Transfer condition" value={t.condition} onChange={(e) => up({ condition: e.target.value })} placeholder="When the caller asks for a human" />
                   <Input aria-label="Transfer message" value={t.message} onChange={(e) => up({ message: e.target.value })} placeholder="Connecting you to a specialist now." />
                 </div>} />
@@ -205,7 +215,7 @@ function AgentsPage() {
             </Card>
             <Card title="Initial ringing sound"><Toggle label="Play ringing before the agent answers" checked={f.ringing} onChange={(v) => set("ringing", v)} /></Card>
             <Card title="Voicemail (outbound)" on={f.vmOn} onToggle={(v) => set("vmOn", v)} error={err("vm")}
-              desc={<span className="flex items-start gap-1"><Info className="mt-0.5 size-3.5 shrink-0" />Voicemail detection is enabled per account and may not be available for every account.</span>}>
+              desc={<span className="flex items-start gap-1"><Info className="mt-0.5 size-3.5 shrink-0" />Voicemail detection must be enabled for your organization (by OmniDimension support) before this setting can be used.</span>}>
               <Field label="Voicemail message" htmlFor="vm"><Textarea id="vm" rows={2} value={f.vm_message} onChange={(e) => set("vm_message", e.target.value)} placeholder="Please call us back when you have a moment." /></Field>
             </Card>
           </>}
@@ -215,15 +225,28 @@ function AgentsPage() {
               <div className="flex gap-1"><Input id="ik" value={f.idempotencyKey} onChange={(e) => set("idempotencyKey", e.target.value)} className="font-mono text-xs" /><Button type="button" variant="outline" size="sm" onClick={() => set("idempotencyKey", crypto.randomUUID())}>New</Button></div>
             </Field>
             {touched && Object.keys(errors).length > 0 && <ul className="list-inside list-disc text-xs text-destructive">{Object.values(errors).map((m, i) => <li key={i}>{m}</li>)}</ul>}
+            {loading && <p className="text-xs text-muted-foreground">Creating… if this times out, Retry reuses the same key so no duplicate is made.</p>}
             <Button onClick={submit} disabled={loading} className="gap-2">{loading ? <Loader2 className="size-4 animate-spin" /> : <Bot className="size-4" />}{result && !result.ok ? "Retry" : "Create agent"}</Button>
             {result && <div className={cn("rounded-md border p-3 text-sm", result.ok ? "border-success/50 bg-success/10" : "border-destructive/50 bg-destructive/10")} role={result.ok ? "status" : "alert"}>
-              {result.ok ? <>Agent created{agentId !== undefined && <> — ID <Badge variant="outline" className="font-mono">{String(agentId)}</Badge></>}. You can use this ID in Dispatch call.</> : friendlyError(result.httpStatus, result.body)}
+              {result.ok ? <div className="space-y-2">
+                <p className="font-semibold">Agent created</p>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-xs">
+                  <dt className="text-muted-foreground">Agent ID</dt><dd><Badge variant="outline" className="font-mono">{rb.id ?? "—"}</Badge></dd>
+                  <dt className="text-muted-foreground">Name</dt><dd>{rb.name ?? "—"}</dd>
+                  <dt className="text-muted-foreground">Status</dt><dd>{rb.status ?? "—"}</dd>
+                </dl>
+                {rb.warnings && rb.warnings.length > 0 && <div className="rounded-md border border-warning/50 bg-warning/10 p-2 text-xs">
+                  <p className="font-medium">Some settings were NOT saved as sent — fix and send again:</p>
+                  <ul className="mt-1 space-y-1">{rb.warnings.map((w, i) => <li key={i}><code className="font-mono">{warningField(w)}</code>: {w}</li>)}</ul>
+                </div>}
+                <p className="text-xs text-muted-foreground">Use this agent ID in Dispatch call.</p>
+              </div> : errText(rb, result.httpStatus)}
             </div>}
           </Card>}
 
           <div className="flex justify-between">
             <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)} className="gap-1"><ChevronLeft className="size-4" />Back</Button>
-            {step < STEPS.length - 1 && <Button onClick={() => setStep(step + 1)} className="gap-1">Next<ChevronRight className="size-4" /></Button>}
+            {step < STEPS.length - 1 && <Button onClick={() => { setTouched(true); if (STEP_KEYS[step]!.some((k) => errors[k])) { toast.error("Fix this step before continuing."); return; } setStep(step + 1); }} className="gap-1">Save &amp; continue<ChevronRight className="size-4" /></Button>}
           </div>
         </div>
 
