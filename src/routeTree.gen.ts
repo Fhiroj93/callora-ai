@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CallLogsRouteImport } from './routes/call-logs'
+import { Route as CampaignsRouteImport } from './routes/campaigns'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const CallLogsRoute = CallLogsRouteImport.update({
   path: '/call-logs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampaignsRoute = CampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/call-logs': typeof CallLogsRoute
+  '/campaigns': typeof CampaignsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/call-logs': typeof CallLogsRoute
+  '/campaigns': typeof CampaignsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/call-logs': typeof CallLogsRoute
+  '/campaigns': typeof CampaignsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/call-logs'
+  fullPaths: '/' | '/call-logs' | '/campaigns'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/call-logs'
-  id: '__root__' | '/' | '/call-logs'
+  to: '/' | '/call-logs' | '/campaigns'
+  id: '__root__' | '/' | '/call-logs' | '/campaigns'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CallLogsRoute: typeof CallLogsRoute
+  CampaignsRoute: typeof CampaignsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CallLogsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campaigns': {
+      id: '/campaigns'
+      path: '/campaigns'
+      fullPath: '/campaigns'
+      preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CallLogsRoute: CallLogsRoute,
+  CampaignsRoute: CampaignsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
