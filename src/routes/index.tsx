@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2, Clock, Loader2, PhoneCall, RefreshCw, Trendin
 import { Button } from "@/components/ui/button";
 import { fetchCallLogs } from "@/lib/calllogs.functions";
 import { NAV } from "@/components/AppShell";
+import { maskPhone } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -116,7 +117,7 @@ function Overview() {
             </div>
             <div className="rounded-xl border bg-card p-5">
               <div className="flex items-center justify-between"><h3 className="font-semibold">Recent calls</h3><Link to="/call-logs" className="text-sm text-primary hover:underline">View all</Link></div>
-              <ul className="mt-3 divide-y text-sm">{logs.slice(0, 6).map((r, i) => <li key={i} className="flex items-center gap-3 py-2"><span className="truncate">{String(r["bot_name"] ?? "—")}</span><span className="truncate font-mono text-xs text-muted-foreground">{String(r["to_number"] ?? r["phone_number"] ?? "")}</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs">{String(r["call_status"] ?? "—")}</span></li>)}</ul>
+              <ul className="mt-3 divide-y text-sm">{logs.slice(0, 6).map((r, i) => <li key={i} className="flex items-center gap-3 py-2"><span className="truncate">{String(r["bot_name"] ?? "—")}</span><span className="truncate font-mono text-xs text-muted-foreground">{maskPhone(r["to_number"] ?? r["phone_number"])}</span><span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs">{String(r["call_status"] ?? "—")}</span></li>)}</ul>
             </div>
           </div>
         </>)}

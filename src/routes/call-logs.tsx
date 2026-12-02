@@ -10,6 +10,7 @@ import { Field } from "@/components/dispatch/parts";
 import { CallDetail, COLUMNS, DailySummary, LogsTable } from "@/components/call-logs/parts";
 import { fetchCallLogs } from "@/lib/calllogs.functions";
 import { buildQuery, CALL_STATUSES, emptyFilters, friendlyError, LOGS_URL, PAGE_SIZES, summaryRows, toCsv, toQueryString, validateFilters, type CallLog, type LogFilters } from "@/lib/calllogs";
+import { maskPhone } from "@/lib/utils";
 
 export const Route = createFileRoute("/call-logs")({
   head: () => ({
@@ -72,7 +73,7 @@ function CallLogsPage() {
   const pages = total !== null ? Math.max(1, Math.ceil(total / size)) : null;
 
   function exportCsv() {
-    const csv = toCsv(rows, COLUMNS.map((c) => c.key));
+    const csv = toCsv(rows.map((r) => ({ ...r, from_number: maskPhone(r["from_number"]), to_number: maskPhone(r["to_number"]) })), COLUMNS.map((c) => c.key));
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = `call-logs-page-${page}.csv`; a.click(); URL.revokeObjectURL(url);
   }

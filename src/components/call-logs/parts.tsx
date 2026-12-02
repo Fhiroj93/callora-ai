@@ -2,16 +2,15 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { JsonPanel } from "@/components/dispatch/parts";
 import { show, type CallLog } from "@/lib/calllogs";
-import { cn } from "@/lib/utils";
+import { cn, maskPhone } from "@/lib/utils";
 
 export const COLUMNS: { key: string; label: string; get?: (r: CallLog) => unknown }[] = [
   { key: "id", label: "ID" },
   { key: "bot_name", label: "Agent" },
   { key: "time_of_call", label: "Call time" },
-  { key: "from_number", label: "From" },
-  { key: "to_number", label: "To" },
+  { key: "from_number", label: "From", get: (r) => maskPhone(r["from_number"]) || undefined },
+  { key: "to_number", label: "To", get: (r) => maskPhone(r["to_number"]) || undefined },
   { key: "call_direction", label: "Direction" },
   { key: "call_status", label: "Status" },
   { key: "call_duration", label: "Duration", get: (r) => r["call_duration"] ?? r["call_duration_in_seconds"] },
@@ -78,7 +77,7 @@ export function CallDetail({ call, detailsLoaded, onClose }: { call: CallLog | n
           <div><StatusBadge s={c["call_status"]} /></div>
           {rec && <div><h3 className="mb-1 font-semibold">Recording</h3><audio controls src={rec} className="w-full" /></div>}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 font-mono text-xs">
-            <Row k="direction" v={c["call_direction"]} /><Row k="from / to" v={`${show(c["from_number"])} → ${show(c["to_number"])}`} />
+            <Row k="direction" v={c["call_direction"]} /><Row k="from / to" v={`${maskPhone(c["from_number"]) || "—"} → ${maskPhone(c["to_number"]) || "—"}`} />
             <Row k="duration" v={c["call_duration"]} /><Row k="seconds" v={c["call_duration_in_seconds"]} /><Row k="minutes" v={c["call_duration_in_minutes"]} />
             <Row k="channel" v={c["channel_type"]} /><Row k="sentiment" v={c["sentiment_score"]} /><Row k="cqs_score" v={c["cqs_score"]} />
             <Row k="hangup_source" v={c["hangup_source"]} /><Row k="hangup_reason" v={c["hangup_reason"]} />
@@ -93,8 +92,6 @@ export function CallDetail({ call, detailsLoaded, onClose }: { call: CallLog | n
               {transcript.split(/<br\s*\/?>/i).map((l, i) => <p key={i}>{l || "\u00a0"}</p>)}
             </div> : <p className="text-muted-foreground">—</p>}
           </div>
-          {(["extracted_variables", "interactions", "post_call_actions", "post_call_override"] as const).map((k) =>
-            c[k] === undefined || c[k] === null ? <p key={k} className="font-mono text-xs"><span className="text-muted-foreground">{k}:</span> —</p> : <JsonPanel key={k} title={k} value={c[k]} defaultOpen={false} />)}
         </div>
       </SheetContent>
     </Sheet>
